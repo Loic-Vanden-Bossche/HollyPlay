@@ -1,0 +1,16 @@
+{
+  "gaming_host_cidr": "192.168.8.193/32",
+  "publish_https": true,
+  "session_control_enabled": true,
+  "dualsense_enabled": true,
+  "admin_hostname": "admin.hollyplay.chbrx.com",
+  "wake_on_lan": {
+    "address": "10.0.0.147",
+    "subnet": "192.168.8.0/24",
+    "node": "serveur-loic",
+    "lan_address": "192.168.8.58"
+  },
+  "hostname": "hollyplay.chbrx.com",
+  "kubeconfig_context": "kubernetes-admin@kubernetes",
+  "storage_class": "local-path"
+}

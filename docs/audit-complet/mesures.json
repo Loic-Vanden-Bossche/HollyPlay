@@ -1,0 +1,537 @@
+{
+  "date": "2026-12-16",
+  "chrome": "158.0.8127.108",
+  "axeCore": "4.14.1",
+  "axeRuns": [
+    {
+      "locale": "fr-FR",
+      "screen": "out",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 12
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "pending",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 12
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "empty",
+      "result": {
+        "violations": [
+          [
+            "label-content-name-mismatch",
+            1,
+            [
+              [
+                [
+                  "#account"
+                ],
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 16
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "catalog503",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 11
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "library",
+      "result": {
+        "violations": [
+          [
+            "label-content-name-mismatch",
+            1,
+            [
+              [
+                [
+                  "#account"
+                ],
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 18
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "w320",
+      "result": {
+        "violations": [
+          [
+            "label-content-name-mismatch",
+            1,
+            [
+              [
+                [
+                  "#account"
+                ],
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 19
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "mobile-search",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 14
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "search",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 14
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "settings",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 15
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "account",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 16
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "admin",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 19
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "library",
+      "result": {
+        "violations": [
+          [
+            "label-content-name-mismatch",
+            1,
+            [
+              [
+                [
+                  "#account"
+                ],
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 18
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "w320",
+      "result": {
+        "violations": [
+          [
+            "label-content-name-mismatch",
+            1,
+            [
+              [
+                [
+                  "#account"
+                ],
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          ]
+        ],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 19
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "mobile-search",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 14
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "search",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 14
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "settings",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 15
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "account",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 16
+      }
+    },
+    {
+      "locale": "en-US",
+      "screen": "admin",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 19
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "admin320",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 19
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "account320",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 16
+      }
+    },
+    {
+      "locale": "fr-FR",
+      "screen": "search320",
+      "result": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ],
+        "passes": 14
+      }
+    }
+  ],
+  "browserRuns": [
+    {
+      "games": 5,
+      "run": 1,
+      "load": {
+        "long": [],
+        "lcp": 80,
+        "cls": 0,
+        "nodes": 133,
+        "heap": 51518340,
+        "ready": 38.5
+      },
+      "keyboardMs": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 5,
+      "run": 2,
+      "load": {
+        "long": [],
+        "lcp": 80,
+        "cls": 0,
+        "nodes": 133,
+        "heap": 25136473,
+        "ready": 41.19999999925494
+      },
+      "keyboardMs": [
+        12,
+        17,
+        17,
+        17,
+        16,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 5,
+      "run": 3,
+      "load": {
+        "long": [],
+        "lcp": 80,
+        "cls": 0,
+        "nodes": 133,
+        "heap": 28292543,
+        "ready": 38.400000002235174
+      },
+      "keyboardMs": [
+        16,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 500,
+      "run": 1,
+      "load": {
+        "long": [],
+        "lcp": 144,
+        "cls": 0,
+        "nodes": 1123,
+        "heap": 27399826,
+        "ready": 41.69999999925494
+      },
+      "keyboardMs": [
+        14,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 500,
+      "run": 2,
+      "load": {
+        "long": [],
+        "lcp": 144,
+        "cls": 0,
+        "nodes": 1123,
+        "heap": 32821329,
+        "ready": 44.400000002235174
+      },
+      "keyboardMs": [
+        15,
+        17,
+        24,
+        20,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 500,
+      "run": 3,
+      "load": {
+        "long": [],
+        "lcp": 152,
+        "cls": 0,
+        "nodes": 1123,
+        "heap": 38185263,
+        "ready": 44.69999999925494
+      },
+      "keyboardMs": [
+        15,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "games": 2000,
+      "run": 1,
+      "load": {
+        "long": [
+          173,
+          112
+        ],
+        "lcp": 372,
+        "cls": 0,
+        "nodes": 4123,
+        "heap": 36992592,
+        "ready": 46.80000000074506
+      },
+      "keyboardMs": [
+        21,
+        17,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "games": 2000,
+      "run": 2,
+      "load": {
+        "long": [
+          152,
+          56,
+          109
+        ],
+        "lcp": 360,
+        "cls": 0,
+        "nodes": 4123,
+        "heap": 48918876,
+        "ready": 51.80000000074506
+      },
+      "keyboardMs": [
+        23,
+        17,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    },
+    {
+      "games": 2000,
+      "run": 3,
+      "load": {
+        "long": [
+          176,
+          56,
+          98
+        ],
+        "lcp": 392,
+        "cls": 0,
+        "nodes": 4123,
+        "heap": 60553878,
+        "ready": 49
+      },
+      "keyboardMs": [
+        20,
+        17,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ]
+    }
+  ],
+  "catalogMs": {
+    "5": [
+      0.67,
+      0.67,
+      0.61,
+      0.53,
+      0.52
+    ],
+    "500": [
+      24.14,
+      24.07,
+      24.45,
+      24.23,
+      24.71
+    ],
+    "2000": [
+      90.48,
+      93.48,
+      87.67,
+      86.89,
+      90.55
+    ]
+  }
+}

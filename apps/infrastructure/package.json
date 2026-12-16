@@ -1,0 +1,7 @@
+{
+  "name": "@hollygaming/infrastructure",
+  "private": true,
+  "scripts": {
+    "check:host": "pwsh -NoProfile -File scripts/check-windows-host.ps1"
+  }
+}

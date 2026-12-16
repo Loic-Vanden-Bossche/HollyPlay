@@ -1,0 +1,22 @@
+{
+  "name": "@hollyplay/web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hollyplay/contracts": "workspace:*",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/w3c-web-hid": "^1.0.7",
+    "vite": "^7.3.0"
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "node --import tsx --test src/recovery.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node ../../tests/e2e/audio.mjs && node ../../tests/e2e/quality.mjs && node ../../tests/e2e/locale.cjs && node ../../tests/e2e/administration.cjs && node ../../tests/e2e/library.cjs && node ../../tests/e2e/regressions.cjs"
+  }
+}

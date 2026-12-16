@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-16",
+  "browser": "Chrome 158.0.8127.108",
+  "axeVersion": "4.14.1",
+  "axe": {
+    "fr-FR out": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 12
+    },
+    "fr-FR pending": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 12
+    },
+    "fr-FR empty": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 17
+    },
+    "fr-FR catalog503": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 11
+    },
+    "fr-FR library": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 18
+    },
+    "fr-FR w320": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 19
+    },
+    "fr-FR mobile-search": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 14
+    },
+    "fr-FR search": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 14
+    },
+    "fr-FR settings": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 15
+    },
+    "fr-FR account": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 16
+    },
+    "fr-FR admin": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 19
+    },
+    "en-US library": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 18
+    },
+    "en-US w320": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 19
+    },
+    "en-US mobile-search": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 14
+    },
+    "en-US search": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 14
+    },
+    "en-US settings": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 15
+    },
+    "en-US account": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 16
+    },
+    "en-US admin": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 19
+    },
+    "fr-FR admin320": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 19
+    },
+    "fr-FR account320": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 16
+    },
+    "fr-FR search320": {
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ],
+      "passes": 14
+    }
+  },
+  "performance": [
+    {
+      "size": 5,
+      "run": 1,
+      "nodes": 133,
+      "lcpMs": 52,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        16,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 5,
+      "run": 2,
+      "nodes": 133,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        17,
+        17,
+        17,
+        17,
+        16,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 5,
+      "run": 3,
+      "nodes": 133,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        17,
+        17,
+        17,
+        17,
+        16,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 500,
+      "run": 1,
+      "nodes": 160,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        14,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 500,
+      "run": 2,
+      "nodes": 160,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        14,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 500,
+      "run": 3,
+      "nodes": 160,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 2000,
+      "run": 1,
+      "nodes": 160,
+      "lcpMs": 64,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 2000,
+      "run": 2,
+      "nodes": 160,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    },
+    {
+      "size": 2000,
+      "run": 3,
+      "nodes": 160,
+      "lcpMs": 56,
+      "cls": 0,
+      "longTasksMs": [],
+      "keyMs": [
+        19,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "longTasksAfterInputMs": []
+    }
+  ]
+}

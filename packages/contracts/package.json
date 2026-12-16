@@ -1,0 +1,14 @@
+{
+  "name": "@hollyplay/contracts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "^4.3.5"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src"
+  },
+  "exports": "./dist/index.js"
+}

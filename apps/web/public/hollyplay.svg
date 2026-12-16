@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90">
+  <defs><linearGradient id="sunset" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#ff946b"/><stop offset=".64" stop-color="#ff286e"/><stop offset="1" stop-color="#fa1878"/></linearGradient></defs>
+  <path fill="url(#sunset)" d="M15 0h23l-7 34h17L55 0l45 45-65 45 8-34H26l-7 34H0Z"/>
+</svg>

@@ -1,0 +1,18 @@
+# For isolated compatibility testing only. Do not enable configuration snippets.
+controller:
+  replicaCount: 1
+  allowSnippetAnnotations: false
+  ingressClassResource:
+    name: nginx
+  service:
+    type: NodePort
+    externalTrafficPolicy: Local
+    nodePorts:
+      http: 30080
+      https: 30443
+  config:
+    enable-gzip: "true"
+    enable-brotli: "true"
+    brotli-level: "6"
+    gzip-min-length: "256"
+    proxy-buffering: "on"

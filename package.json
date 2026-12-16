@@ -1,0 +1,41 @@
+{
+  "name": "hollygaming",
+  "private": true,
+  "packageManager": "yarn@4.18.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "check:host": "yarn workspace @hollygaming/infrastructure check:host",
+    "build": "turbo run build",
+    "generate": "yarn workspace @hollyplay/database generate",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write apps/api apps/web packages scripts tests package.json tsconfig.base.json turbo.json *.mjs .yarnrc.yml",
+    "format:check": "prettier --check apps/api apps/web packages scripts tests package.json tsconfig.base.json turbo.json *.mjs .yarnrc.yml",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "yarn workspace @hollyplay/web test:e2e",
+    "test:postgres": "yarn build && node scripts/test-postgres.mjs",
+    "check": "yarn build && yarn lint && yarn format:check && yarn typecheck && yarn test && yarn test:e2e"
+  },
+  "resolutions": {
+    "@prisma/config/effect": "3.22.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24",
+    "axe-core": "4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10",
+    "eslint-plugin-react-hooks": "^7",
+    "globals": "^16",
+    "playwright": "^1.57.0",
+    "prettier": "^3.7.4",
+    "tsx": "^4.21",
+    "turbo": "^2.7",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.50",
+    "vitest": "^4.0.16"
+  }
+}

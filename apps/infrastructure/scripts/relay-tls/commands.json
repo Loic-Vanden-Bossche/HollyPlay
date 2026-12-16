@@ -1,0 +1,92 @@
+{
+  "seat": [
+    "postgres",
+    "sh",
+    "-c",
+    "psql -XAt -U postgres -d \"$POSTGRES_DB\" -c 'SELECT count(*) FROM \"Seat\"'"
+  ],
+  "webFiles": [
+    "ui",
+    "sha256sum",
+    "/relay/ca.crt",
+    "/relay/control-client.crt",
+    "/relay/control-client.key",
+    "/relay/controller-client.crt",
+    "/relay/controller-client.key",
+    "/relay/wake-client.crt",
+    "/relay/wake-client.key"
+  ],
+  "wakeFiles": [
+    "wake",
+    "sha256sum",
+    "/relay/server.crt",
+    "/relay/server.key",
+    "/relay/client-ca.crt"
+  ],
+  "checkNginx": [
+    "ui",
+    "nginx",
+    "-t",
+    "-c",
+    "/etc/nginx/hollygaming.conf"
+  ],
+  "workers": [
+    "ui",
+    "cat",
+    "/proc/1/task/1/children"
+  ],
+  "reloadNginx": [
+    "ui",
+    "nginx",
+    "-s",
+    "reload",
+    "-c",
+    "/etc/nginx/hollygaming.conf"
+  ],
+  "checkWake": [
+    "wake",
+    "python",
+    "-BI",
+    "-c",
+    "import ssl; c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain('/relay/server.crt','/relay/server.key'); c.load_verify_locations('/relay/client-ca.crt')"
+  ],
+  "restartWake": [
+    "wake",
+    "python",
+    "-BI",
+    "-c",
+    "import os,signal; assert open('/proc/1/comm').read().strip()=='python'; os.kill(1,signal.SIGINT)"
+  ],
+  "wake": [
+    "ui",
+    "curl",
+    "--max-time",
+    "6",
+    "-sS",
+    "-o",
+    "/dev/null",
+    "-w",
+    "%{http_code}",
+    "--cacert",
+    "/relay/ca.crt",
+    "--cert",
+    "/relay/wake-client.crt",
+    "--key",
+    "/relay/wake-client.key",
+    "--resolve",
+    "wake.hollyplay.internal:48147:10.0.0.147",
+    "https://wake.hollyplay.internal:48147/healthz"
+  ],
+  "control": [
+    "ui",
+    "curl",
+    "--max-time",
+    "6",
+    "-sS",
+    "-o",
+    "/dev/null",
+    "-w",
+    "%{http_code}",
+    "http://127.0.0.1:8094/api/game-session"
+  ]
+}

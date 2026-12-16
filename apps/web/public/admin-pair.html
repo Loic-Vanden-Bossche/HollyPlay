@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" class="hg">
+<head>
+  <meta charset="utf-8">
+  <script src="/locale.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n>Moonlight pairing · HollyPlay</title>
+  <link rel="stylesheet" href="/hollygaming.css">
+  <link rel="icon" type="image/svg+xml" href="/hollyplay.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <script type="module" src="/admin-pair.js"></script>
+</head>
+<body class="hg-entry">
+  <main class="hg-signin">
+    <div class="hp-brand">HollyPlay</div>
+    <svg class="hp-device" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+    <h1 data-i18n>Moonlight pairing</h1>
+    <form id="pairing" method="post">
+      <label data-i18n>PIN shown in Moonlight
+        <input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+      </label>
+      <label data-i18n>Device name (optional)
+        <input name="name" maxlength="80" autocomplete="off">
+      </label>
+      <label id="device-field" hidden data-i18n>Pending device
+        <select name="pairingId" disabled></select>
+      </label>
+      <button class="hg-primary" type="submit" data-i18n>Pair</button>
+    </form>
+    <p id="pairing-status" role="status"></p>
+    <nav aria-label="Gaming session" data-i18n>
+      <a href="https://${portal_hostname}" data-i18n>Open gaming portal</a>
+    </nav>
+  </main>
+</body>
+</html>

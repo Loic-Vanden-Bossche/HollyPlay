@@ -1,0 +1,15 @@
+{
+  "dns": ["hollyplay.chbrx.com", "admin.hollyplay.chbrx.com"],
+  "gatewayLan": "192.168.8.58",
+  "gamingLan": "192.168.8.193",
+  "routerWan": "192.168.1.186",
+  "web": {"tcp": {"80": 30080, "443": 30443}, "target": "gatewayLan"},
+  "moonlight": {
+    "optional": true,
+    "target": "gamingLan",
+    "tcp": [47984, 47989, 48010],
+    "udp": [47998, 47999, 48000, 48002, 48010]
+  },
+  "privateOnly": {"tcp": [3389, 5000, 5297, 5432, 6443, 47990, 48144, 48146, 48147]},
+  "wake": {"udp": 9, "interface": "gatewayLan", "subnet": "192.168.8.0/24"}
+}

@@ -1,0 +1,350 @@
+/* One lockup for the library, overlays and companion pages. */
+.hp-brand,
+.hg .hp-brand,
+#hp-deck .hp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.39em;
+  width: max-content;
+  white-space: nowrap;
+  font:
+    800 clamp(22px, 1.9vw, 38px)/1.08 'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  letter-spacing: -0.055em;
+  text-transform: none;
+  text-shadow: 0 2px 12px #08080d33;
+}
+.hp-brand::before {
+  content: '';
+  display: block;
+  width: 1.31em;
+  height: 1.18em;
+  flex: none;
+  background: url('/hollyplay.svg') center/contain no-repeat;
+  filter: drop-shadow(0 3px 9px #ff226c26);
+}
+#hp-deck .hp-brand {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+.hg .hg-signin .hp-brand {
+  margin-bottom: 26px;
+}
+.hg-dualsense-embedded .hp-brand {
+  display: none !important;
+}
+.hg .hg-back {
+  display: inline-flex;
+  gap: 22px;
+  align-items: center;
+  text-decoration: none;
+}
+.hg .hg-back .hp-brand {
+  font-size: 21px;
+}
+#panel .hp-brand {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+#quit-game {
+  height: var(--size);
+  border-radius: 99px;
+  background: #1a10219c;
+  color: #ffe1e7;
+  border: 1px solid #ffc8dc55;
+  padding: 0 1.3em;
+  gap: 0.55em;
+}
+#quit-game:hover,
+#quit-game:focus {
+  background: #9e2245;
+  color: #fff;
+}
+#quit-game svg {
+  width: 1.1em;
+}
+@media (max-width: 520px) {
+  #quit-game {
+    font-size: 13px;
+    padding: 0 0.9em;
+  }
+  #quit-game svg {
+    display: none;
+  }
+  .actions:has(#quit-game:not([hidden])) {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .actions:has(#quit-game:not([hidden])) #play {
+    padding-inline: 1.2em;
+  }
+}
+#hints kbd.hp-face,
+#hp-deck .hp-foot kbd.hp-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  width: 1.82em;
+  height: 1.82em;
+  min-width: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+#hints .hp-face svg,
+#hp-deck .hp-foot .hp-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  flex: none;
+}
+#hp-launch {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: #10101c;
+  color: white;
+  font:
+    500 clamp(15px, 1.1vw, 22px)/1.45 'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  text-shadow: none;
+  text-align: center;
+  overflow: clip;
+  animation: none;
+}
+#hp-launch[open] {
+  display: grid;
+  place-items: center;
+}
+#hp-launch::backdrop {
+  background: #10101c;
+  animation: none;
+  backdrop-filter: none;
+}
+#hp-launch .hp-panorama {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+#hp-launch .hp-panorama::before,
+#hp-launch::after {
+  content: '';
+  position: absolute;
+  inset: -5%;
+  pointer-events: none;
+}
+#hp-launch .hp-panorama::before {
+  background: var(--panorama, none) 55% 40% / cover no-repeat;
+  opacity: 0.72;
+  filter: saturate(1.15) blur(4px);
+  animation: hp-pan 18s ease-in-out infinite alternate var(--elapsed);
+}
+#hp-launch::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 86% 12%, #f57d494d, transparent 58%),
+    radial-gradient(ellipse at 10% 85%, #37548c6b, transparent 58%),
+    linear-gradient(#090c1d69, #0a0a18a6 46%, #0a0a15fa 95%);
+}
+#hp-launch .hp-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.7svh, 35px);
+  width: min(94vw, 1060px);
+}
+#hp-launch .hp-brand {
+  font-size: clamp(25px, 2.4vw, 48px);
+}
+#hp-launch h1 {
+  font:
+    750 clamp(32px, min(5.5vw, 9svh), 98px)/1.05 'Segoe UI Variable',
+    'Segoe UI',
+    system-ui;
+  letter-spacing: -0.055em;
+  color: white;
+  text-shadow: 0 6px 40px #08081688;
+  margin: 0;
+  text-wrap: balance;
+}
+#hp-launch .hp-phase {
+  color: #f5eef7;
+  font-size: 1.05em;
+  min-height: 1.5em;
+}
+#hp-launch .hp-track {
+  width: min(52vw, 330px);
+  height: 5px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff28;
+}
+#hp-launch .hp-track::before {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff886f, #ff297d);
+  animation: hp-run 1.55s ease-in-out infinite alternate var(--elapsed);
+}
+#hp-launch .hp-choices {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+#hp-launch button {
+  appearance: none;
+  font:
+    600 0.94em/1.3 'Segoe UI',
+    system-ui;
+  color: white;
+  background: #ffffff15;
+  border: 1px solid #ffffff44;
+  padding: 0.7em 1.45em;
+  margin: 0;
+  border-radius: 99px;
+  box-shadow: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background 0.22s;
+}
+#hp-launch button:hover,
+#hp-launch button:focus-visible {
+  background: #ffffff33;
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+#hp-launch button[hidden] {
+  display: none;
+}
+#hp-launch.leaving {
+  animation: hp-reveal 0.42s ease both;
+}
+#hp-launch.leaving::backdrop {
+  background: transparent;
+}
+html[data-loading] #sidebar-root,
+html[data-loading] #hp-menu {
+  visibility: hidden;
+}
+@keyframes hp-run {
+  to {
+    transform: translateX(150%);
+  }
+}
+@keyframes hp-pan {
+  to {
+    transform: scale(1.095) translateX(-1%);
+  }
+}
+@keyframes hp-reveal {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hp-launch .hp-panorama::before,
+  #hp-launch .hp-track::before,
+  #hp-launch.leaving {
+    animation: none;
+  }
+}
+@media (max-height: 400px) {
+  #hp-launch .hp-stage {
+    gap: 10px;
+  }
+  #hp-launch h1 {
+    font-size: 28px;
+  }
+}
+/* Icons follow the label. Accent colors belong to the state of a control. */
+:root {
+  --hp-rose: #ff91bb;
+  --hp-mint: #9edcc7;
+  --hp-amber: #ebc995;
+  --hp-red: #f6a8b5;
+  --hp-spectrum: linear-gradient(105deg, #ff916b, #ff397e 58%, #b07aff);
+}
+svg[data-icon] {
+  flex: none;
+  width: 1.28em;
+  height: 1.28em;
+  pointer-events: none;
+  transition:
+    color 0.2s,
+    transform 0.24s;
+}
+:is(#hints, #hp-deck .hp-foot, .profile-hints) kbd[data-key] {
+  color: #eeeef6;
+  background: #ffffff0b;
+  border-color: #ffffff52;
+}
+#hp-launch .hp-track::before {
+  background: var(--hp-spectrum);
+}
+#hp-launch .hp-phase:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -0.1em;
+  margin-right: 0.6em;
+  width: 0.78em;
+  height: 0.78em;
+  border: 0.12em solid #ffffff44;
+  border-top-color: var(--hp-rose);
+  border-right-color: var(--hp-rose);
+  border-radius: 50%;
+  animation: hp-spin 0.9s linear infinite;
+}
+#hp-launch .hp-choices button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+}
+#hp-launch .hp-choices button::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+#hp-launch .hp-choices button:first-child {
+  color: #280e22;
+  background: linear-gradient(110deg, #ffdbce, #ff9ec5);
+}
+#hp-launch .hp-choices button:first-child::before {
+  border-width: 2px;
+  border-radius: 50%;
+  border-right-color: transparent;
+}
+@keyframes hp-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hp-launch .hp-phase:not(:empty)::before {
+    animation: none;
+  }
+  svg[data-icon] {
+    transition: none;
+  }
+}

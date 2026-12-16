@@ -1,0 +1,10 @@
+[Unit]
+Description=HollyPlay node-local image registry
+[Service]
+WorkingDirectory=%h/.local/share/hollyplay-registry
+ExecStart=%h/.local/share/hollyplay-registry/registry serve config.yml
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target

@@ -1,0 +1,83 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Approval {
+  pending
+  active
+  blocked
+}
+
+model User {
+  id       Int           @id @default(autoincrement())
+  sub      String        @unique
+  email    String
+  name     String?
+  picture  String?
+  status   Approval      @default(pending)
+  admin    Boolean       @default(false)
+  profile  String        @unique
+  created  Int
+  sessions Session[]
+  seat     Seat?
+  history  PlayHistory[]
+  alerts   PushDevice[]
+}
+
+model Session {
+  hash    String @id
+  uid     Int
+  user    User   @relation(fields: [uid], references: [id])
+  expires Int
+
+  @@index([uid])
+  @@index([expires])
+}
+
+// Preserve the reservation through logout until the Windows profile has been cleared.
+model Seat {
+  slot  Int    @id @default(1)
+  uid   Int    @unique
+  user  User   @relation(fields: [uid], references: [id])
+  sid   String
+  game  String
+  since Int
+  until Int
+}
+
+model PlayHistory {
+  uid  Int
+  user User   @relation(fields: [uid], references: [id])
+  game String
+  at   Int
+
+  @@id([uid, game])
+}
+
+model AuditEvent {
+  id     BigInt @id @default(autoincrement())
+  at     Int
+  actor  Int?
+  action String
+  target Int?
+}
+
+model PushDevice {
+  endpoint String @id
+  uid      Int
+  user     User @relation(fields: [uid], references: [id], onDelete: Cascade)
+  sid      String
+  p256dh   String
+  auth     String
+  lang     String
+  updated  Int
+
+  @@index([uid])
+}

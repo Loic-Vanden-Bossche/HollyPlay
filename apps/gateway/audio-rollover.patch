@@ -1,0 +1,116 @@
+--- a/src/stream/proto/audio/depayloader.rs
++++ b/src/stream/proto/audio/depayloader.rs
+@@ -18,7 +18,7 @@
+                 create_audio_reed_solomon,
+                 packet::{
+                     AudioFecHeader, INVALID_OPUS_HEADER, RTP_AUDIO_DATA_SHARDS, RTP_AUDIO_HEADER,
+-                    RTP_AUDIO_TOTAL_SHARDS, RTP_PAYLOAD_TYPE_AUDIO, RTP_PAYLOAD_TYPE_AUDIO_FEC,
++                    RTP_PAYLOAD_TYPE_AUDIO, RTP_PAYLOAD_TYPE_AUDIO_FEC,
+                     RtpAudioHeader,
+                 },
+             },
+@@ -86,6 +86,12 @@
+     fec_decoder: Option<ReedSolomon>,
+ }
+ 
++// The active RTP window is far shorter than half the 16-bit sequence space.
++// Compare relative to the cursor, including while adjacent blocks straddle zero.
++fn distance(seq: u16, cursor: u16) -> i16 {
++    seq.wrapping_sub(cursor) as i16
++}
++
+ impl AudioDepayloader {
+     #[instrument(level = Level::DEBUG, skip(crypto_backend))]
+     pub fn new(config: AudioDepayloaderConfig, crypto_backend: DynCryptoBackend) -> Self {
+@@ -124,20 +130,12 @@
+             }
+             // All fec reconstruction is done in handle packet
+ 
+-            // Cleanup old data
+-            // The minimum sequence number that we need to store for fec reconstruction
+-            let minimum_sequence_number = self
+-                .current_sequence_number
+-                .saturating_sub(RTP_AUDIO_DATA_SHARDS as u16);
+-
+-            self.data_packets
+-                .retain(|sequence_number, _| *sequence_number >= minimum_sequence_number);
+-
+-            while self
+-                .fec_packets
+-                .pop_front_if(|packet| packet.header.base_sequence_number < minimum_sequence_number)
+-                .is_some()
+-            {}
++            // Keep the entire current FEC group until its last data packet
++            // has played. Never carry old data or parity into another cycle.
++            let cursor = self.current_sequence_number;
++            let block = cursor - cursor % RTP_AUDIO_DATA_SHARDS as u16;
++            self.data_packets.retain(|seq, _| distance(*seq, block) >= 0);
++            self.fec_packets.retain(|p| distance(p.header.base_sequence_number, block) >= 0);
+ 
+             // -- Decrypt data if necessary
+             if let Some(encrypted_output) = output.as_mut()
+@@ -200,7 +198,8 @@
+         let Some((next_data_sequence_number, _)) = self
+             .data_packets
+             .iter()
+-            .find(|(sequence_number, _)| **sequence_number >= self.current_sequence_number)
++            .filter(|(seq, _)| distance(**seq, self.current_sequence_number) >= 0)
++            .min_by_key(|(seq, _)| distance(**seq, self.current_sequence_number))
+         else {
+             // We can't do anything without at least 2 data packets
+             return Ok(());
+@@ -377,7 +376,7 @@
+ 
+         // -- Handle packet
+         if rtp_header.packet_type == RTP_PAYLOAD_TYPE_AUDIO {
+-            if rtp_header.sequence_number < self.current_sequence_number {
++            if distance(rtp_header.sequence_number, self.current_sequence_number) < 0 {
+                 // Drop the packet because it is too old
+                 return Ok(());
+             }
+@@ -392,13 +391,8 @@
+ 
+             // Maybe this is a late data packet -> try fec recovery
+             let fec_packet = self.fec_packets.iter().find(|packet| {
+-                let sequence_number_range = packet.header.base_sequence_number
+-                    ..(packet
+-                        .header
+-                        .base_sequence_number
+-                        .saturating_add(RTP_AUDIO_DATA_SHARDS as u16));
+-
+-                sequence_number_range.contains(&rtp_header.sequence_number)
++                rtp_header.sequence_number.wrapping_sub(packet.header.base_sequence_number)
++                    < RTP_AUDIO_DATA_SHARDS as u16
+             });
+             if let Some(packet) = fec_packet {
+                 self.try_reconstruct_fec_block(packet.header.base_sequence_number)?;
+@@ -438,12 +432,13 @@
+                 info!(
+                     "Audio FEC has been disabled due to an incompatibility with your host's old software!"
+                 );
++                return Ok(());
+             }
+ 
+             let base_sequence_number = fec_header.base_sequence_number;
+-            if self.current_sequence_number
+-                > (base_sequence_number.saturating_add(RTP_AUDIO_TOTAL_SHARDS as u16))
+-            {
++            let cursor = self.current_sequence_number;
++            let block = cursor - cursor % RTP_AUDIO_DATA_SHARDS as u16;
++            if distance(base_sequence_number, block) < 0 {
+                 // Drop the packet because it is too old
+                 return Ok(());
+             }
+@@ -455,10 +450,8 @@
+ 
+             // Insert it into the queue ordered by base_sequence_number and fec_shard_index
+             match self.fec_packets.binary_search_by(|packet| {
+-                packet
+-                    .header
+-                    .base_sequence_number
+-                    .cmp(&base_sequence_number)
++                distance(packet.header.base_sequence_number, block)
++                    .cmp(&distance(base_sequence_number, block))
+             }) {
+                 Ok(index) => {
+                     // Element already in vec, look at shard index for correct insertion

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="hg stream notranslate" translate="no">
+<head>
+  <meta charset="utf-8">
+  <script src="/locale.js"></script>
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widgets=overlays-content">
+  <meta name="theme-color" content="#161515">
+  <title data-i18n>HollyPlay · In game</title>
+  <link rel="stylesheet" href="/hollygaming.css">
+  <link rel="icon" type="image/svg+xml" href="/hollyplay.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/deck.css">
+  <link rel="preload" href="/stream.js" as="script">
+  <script src="/config.js"></script>
+</head>
+<body class="stream">
+  <script src="/launch.js"></script>
+  <!-- These IDs and layout hooks are consumed by Moonlight Web Stream 3.0.2. -->
+  <div id="modal-overlay" class="modal-background modal-disabled"><div id="modal-parent" class="modal-content"></div></div>
+  <div id="sidebar-root" class="sidebar-overlay prevent-start-transition">
+    <div class="sidebar-background prevent-start-transition">
+      <button id="sidebar-button" class="sidebar-button" type="button" aria-label="Stream controls" title="Stream controls" aria-controls="sidebar-parent" aria-expanded="false" data-i18n>
+        <div class="sidebar-button-image prevent-start-transition" aria-hidden="true"></div>
+      </button>
+      <div id="sidebar-parent" class="sidebar-content" inert>
+
+        %{ if dualsense_enabled ~}
+        <button id="dualsense-toggle" type="button" hidden data-i18n>Connect DualSense via Bluetooth</button>
+        <label class="hg-dualsense-auto" hidden><input id="dualsense-auto" type="checkbox"><span data-i18n> Auto-reconnect via Bluetooth</span></label>
+        <p id="dualsense-status" role="status"></p>
+        <iframe class="hg-dualsense-usb" src="/dualsense.html" title="DualSense USB triggers" allow="hid" data-i18n></iframe>
+        %{ endif ~}
+      </div>
+    </div>
+  </div>
+  <button id="hp-menu" type="button" aria-label="Game settings" aria-haspopup="dialog" title="Game settings · F2" data-i18n></button>
+  <div id="notification-list"></div>
+  <div id="input" tabindex="0"></div>
+  <div id="root"></div>
+  %{ if dualsense_enabled ~}
+  <script type="module" src="/dualsense.js"></script>
+  %{ endif ~}
+  <script type="module" src="/viewer.js"></script>
+</body>
+</html>
