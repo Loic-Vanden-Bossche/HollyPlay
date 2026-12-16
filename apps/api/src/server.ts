@@ -12,7 +12,9 @@ declare module 'fastify' {
     scope?: 'public' | 'signed' | 'active';
   }
 }
+import { localVerifier } from './local.js';
 interface Config {
+  direct?: { hostId: number | null; passwordHash: string };
   db: PostgresStore;
   client: string;
   origin: string;
@@ -30,7 +32,7 @@ import { arbitrate, profile, type HostState, type Pending } from './seat.js';
 type GatewayData = {
   hosts: { name: string; paired: string; host_id: number }[];
   apps: { title: string; app_id: number }[];
-  host: { current_game: number };
+  host: { current_game: number; server_state?: string | null; paired?: string };
 };
 import Fastify from 'fastify';
 import { claimSchema, accessChangeSchema } from '#contracts';
@@ -83,13 +85,17 @@ export function createPortal({
   library,
   pairOrigin,
   alerts,
+  direct,
   verify = verifyGoogle,
 }: Config) {
-  check(client && origin && login.password && sessionKey);
+  check((direct || (client && sessionKey)) && origin && login.password);
+  const verifyLocal = direct && localVerifier(direct.passwordHash);
   let gatewayLogin: Promise<string> | null = null;
   async function session(req: IncomingMessage) {
     const raw = cookie(req, key);
-    return raw ? db.user(digest(raw)) : undefined;
+    const user = raw ? await db.user(digest(raw)) : undefined;
+    if (direct && user && (!user.admin || user.email !== 'owner@hollyplay.invalid')) return undefined;
+    return user;
   }
   async function paired() {
     const r = await fetchLocal(gateway + '/api/login', {
@@ -101,7 +107,7 @@ export function createPortal({
     check(pair, 503);
     return pair;
   }
-  async function moon(path: string, payload?: unknown, retry = true): Promise<GatewayData> {
+  async function gatewayResponse(path: string, payload?: unknown, retry = true): Promise<Response> {
     try {
       const pair = await (gatewayLogin ??= paired());
       const r = await fetch(gateway + '/api/' + path, {
@@ -113,36 +119,48 @@ export function createPortal({
       });
       if (retry && [401, 403, 409].includes(r.status)) {
         gatewayLogin = null;
-        return moon(path, payload, false);
+        return gatewayResponse(path, payload, false);
       }
       check(r.ok, 503);
-      if (payload) return {} as GatewayData;
-      if (path === 'hosts') {
-        check(r.body, 503);
-        const reader = r.body.getReader();
-        let data = '';
-        try {
-          while (data.length < 65536) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            data += Buffer.from(value).toString();
-            if (data.includes('\n')) break;
-          }
-          return JSON.parse(data.split('\n')[0] ?? '') as GatewayData;
-        } finally {
-          await reader.cancel();
-        }
-      }
-      return r.json() as Promise<GatewayData>;
+      return r;
     } catch (e) {
       gatewayLogin = null;
       throw e;
     }
   }
+  async function moon(path: string, payload?: unknown): Promise<GatewayData> {
+    const r = await gatewayResponse(path, payload);
+    if (payload) return {} as GatewayData;
+    if (path === 'hosts') {
+      check(r.body, 503);
+      const reader = r.body.getReader();
+      let data = '';
+      try {
+        while (data.length < 65536) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          data += Buffer.from(value).toString();
+          if (data.includes('\n')) break;
+        }
+        return JSON.parse(data.split('\n')[0] ?? '') as GatewayData;
+      } finally {
+        await reader.cancel();
+      }
+    }
+    return r.json() as Promise<GatewayData>;
+  }
 
   const apps = new Map(library.map((g) => [g.id, g]));
-  apps.set('desktop', { id: 'desktop', title: 'Desktop', installed: true, playable: true });
+  if (!direct) apps.set('desktop', { id: 'desktop', title: 'Desktop', installed: true, playable: true });
   async function state(action = '', profile = 'owner'): Promise<HostState> {
+    if (direct) {
+      check(!action, 404);
+      if (direct.hostId === null) return { state: 'unavailable' };
+      const { host } = await moon('host?host_id=' + direct.hostId);
+      if (!host.server_state || host.paired !== 'Paired') return { state: 'unavailable' };
+      // Direct Sunshine has no Windows session controller. Only the portal room is observable.
+      return { state: 'running', clients: 0, profile: 'owner' };
+    }
     const r = await fetchLocal(
       control + '/api/game-session' + action,
       {
@@ -160,13 +178,20 @@ export function createPortal({
   const windowStatus = async (
     id?: string,
   ): Promise<{ id?: string; area?: number[]; instance?: string; protectedDesktop?: boolean }> =>
-    (
-      await fetchLocal(
-        relay + '/game-window' + (id ? '?id=' + encodeURIComponent(id) : ''),
-        { method: 'POST', headers: { Origin: origin } },
-        1500,
-      )
-    ).json() as Promise<{ id?: string; area?: number[]; instance?: string; protectedDesktop?: boolean }>;
+    direct
+      ? {}
+      : ((
+          await fetchLocal(
+            relay + '/game-window' + (id ? '?id=' + encodeURIComponent(id) : ''),
+            { method: 'POST', headers: { Origin: origin } },
+            1500,
+          )
+        ).json() as Promise<{
+          id?: string;
+          area?: number[];
+          instance?: string;
+          protectedDesktop?: boolean;
+        }>);
   async function seat(user: Account) {
     const row = await db.seat();
     check(
@@ -177,23 +202,27 @@ export function createPortal({
   }
   async function hostInfo() {
     const host = (await moon('hosts')).hosts.find(
-      (h) => h.name === 'HollyGaming POC' && h.paired === 'Paired',
+      (h) =>
+        (direct ? h.host_id === direct.hostId : h.name === 'HollyGaming POC') && h.paired === 'Paired',
     );
     check(host, 503);
     return { name: host.name, paired: host.paired, host_id: host.host_id };
   }
   async function resolve(user: Account, hostId: number) {
     const row = await seat(user);
-    check((await hostInfo()).host_id === hostId);
+    check((direct ? direct.hostId : (await hostInfo()).host_id) === hostId);
     const [details, list] = await Promise.all([
       moon('host?host_id=' + hostId),
       moon('apps?host_id=' + hostId),
     ]);
     const g = apps.get(row.game);
     const app = list.apps.find((a) => a.title === g?.title);
+    if (direct) check(details.host.paired === 'Paired' && details.host.server_state, 503);
+    const running = direct && list.apps.find((a) => a.app_id === details.host.current_game);
     check(app && access(g, user), 403);
     return {
       current: details.host.current_game,
+      running: running ? { app_id: running.app_id, title: running.title } : undefined,
       app: { app_id: app.app_id, title: app.title },
       game: row.game,
     };
@@ -228,6 +257,7 @@ export function createPortal({
   let rows = library;
   let refreshTimer: NodeJS.Timeout;
   app.addHook('onReady', async () => {
+    if (direct) return;
     rows = await readCatalog();
     refreshTimer = setInterval(() => {
       void readCatalog().then((next) => {
@@ -334,6 +364,11 @@ export function createPortal({
   app.decorateRequest('account');
   app.addHook('preHandler', async (req) => {
     const scope = req.routeOptions.config.scope;
+    if (
+      direct &&
+      /^\/api\/(admin\/|moonlight\/|game-session\/|game-window\/)/.test(req.routeOptions.url || '')
+    )
+      check(false, 404);
     req.account = await session(req.raw);
     if (scope === 'public') return;
     check(req.account, 401);
@@ -356,11 +391,11 @@ export function createPortal({
         nonce = digest(value);
       nonces.set(nonce, now() + 300);
       reply.header('Set-Cookie', setCookie(challenge, value, 300));
-      return reply.send({ client, nonce });
+      return reply.send(direct ? { local: true, nonce } : { client, nonce });
     },
   });
   app.route({
-    url: '/api/auth/google',
+    url: direct ? '/api/auth/local' : '/api/auth/google',
     method: 'POST',
     config: { scope: 'public' },
     handler: async (req, reply) => {
@@ -368,8 +403,10 @@ export function createPortal({
 
       const nonce = digest(cookie(req.raw, challenge) || '');
       check((nonces.get(nonce) ?? 0) > now() && nonces.delete(nonce), 401);
-      const claims = await verify(body(req).credential, client, nonce);
-      const value = await db.signIn(claims);
+      if (verifyLocal) await verifyLocal(body(req).password);
+      const value = verifyLocal
+        ? await db.signInLocal()
+        : await db.signIn(await verify(body(req).credential, client, nonce));
       if (user) await db.revoke(user.sid);
       await hub.check();
       reply.header('Set-Cookie', [setCookie(key, value, 28800), setCookie(challenge, '', 0)]);
@@ -568,8 +605,8 @@ export function createPortal({
         state: host.state,
         busy: !!reason,
         launching: !!launch && !room && !host.clients,
-        canEnd,
-        revision: canEnd ? revision : undefined,
+        canEnd: !direct && canEnd,
+        revision: !direct && canEnd ? revision : undefined,
         mine,
         watching: !!room?.watch,
         live: !!room,
@@ -622,6 +659,7 @@ export function createPortal({
       // host, login and seat after the wait, before issuing any launch ticket.
       return await exclusive(async () => {
         const { host, row, reason } = await snapshot(user, req.id);
+        if (direct && host.state === 'unavailable') return reply.code(409).send({ reason: 'offline' });
         if (reason) return reply.code(409).send({ reason });
         check(!reply.raw.destroyed, 409);
         const stopped = host.state === 'stopped';
@@ -648,6 +686,25 @@ export function createPortal({
     }
     return reply.send({});
   });
+  if (direct)
+    app.get('/api/art/:id/:file', async (req, reply) => {
+      const { id, file } = req.params as { id: string; file: string };
+      const image = /^sun-(\d{1,10})\.png$/.exec(file);
+      check(image && apps.get(id)?.cover === file && direct.hostId !== null, 404);
+      const r = await gatewayResponse('app/image?host_id=' + direct.hostId + '&app_id=' + image[1]);
+      const chunks: Buffer[] = [];
+      let size = 0;
+      check(r.body, 404);
+      for await (const part of r.body) {
+        const chunk = Buffer.from(part);
+        size += chunk.length;
+        check(size <= 8 * 1024 * 1024, 413);
+        chunks.push(chunk);
+      }
+      const bytes = Buffer.concat(chunks);
+      check(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', 404);
+      return reply.type('image/png').send(bytes);
+    });
   app.route({
     url: '/api/library.json',
     method: ['GET', 'POST'],
@@ -659,10 +716,15 @@ export function createPortal({
 
       if (post) {
         const claimed = await seat(user);
-        const fg = await windowStatus(claimed.game);
-        check(
-          fg.id === claimed.game && fg.instance && fg.area && (await seat(user)).game === claimed.game,
-        );
+        if (direct) {
+          const room = hub.room();
+          check(room?.sid === user.sid && room.game === claimed.game);
+        } else {
+          const fg = await windowStatus(claimed.game);
+          check(
+            fg.id === claimed.game && fg.instance && fg.area && (await seat(user)).game === claimed.game,
+          );
+        }
         await db.record(user.id, claimed.game);
         return reply.send({});
       }
@@ -674,7 +736,7 @@ export function createPortal({
       const ranks = catalogRanks(rows, owner ?? personal);
       return reply.send(
         rows
-          .filter((g) => g.id !== 'desktop' && g.title !== 'Desktop')
+          .filter((g) => direct || (g.id !== 'desktop' && g.title !== 'Desktop'))
           .map((g) => ({
             ...g,
             playable: !!access(g, user),
@@ -771,9 +833,11 @@ export function createPortal({
         const user = req.account;
         check(user, 401);
         const q = new URL(req.url, origin).searchParams;
-        const { app, current } = await resolve(user, Number(q.get('host_id')));
+        const { app, current, running } = await resolve(user, Number(q.get('host_id')));
         return reply.send(
-          req.routeOptions.url === '/api/apps' ? { apps: [app] } : { host: { current_game: current } },
+          req.routeOptions.url === '/api/apps'
+            ? { apps: running && running.app_id !== app.app_id ? [app, running] : [app] }
+            : { host: { current_game: current } },
         );
       },
     });
@@ -786,9 +850,10 @@ export function createPortal({
       check(user, 401);
       const owned = await seat(user);
 
-      const { host_id } = body<{ host_id: number }>(req);
+      const { host_id, app_id } = body<{ host_id: number; app_id?: number }>(req);
       check(Number.isInteger(host_id), 400);
       const { app, current } = await resolve(user, host_id);
+      if (direct) check(app_id === app.app_id, 409);
       check(app.app_id === current && (await seat(user)).game === owned.game);
       return reply.send(await moon('host/cancel', { host_id }));
     },
@@ -804,6 +869,13 @@ export function createPortal({
       const owned = await seat(user);
 
       check(!q.has('id') || q.get('id') === owned.game);
+      if (direct) {
+        check(direct.hostId !== null, 409);
+        const { app, current } = await resolve(user, direct.hostId);
+        return reply.send(
+          current && current === app.app_id ? { id: owned.game, instance: String(current) } : {},
+        );
+      }
       return reply.send(await windowStatus(owned.game));
     },
   });
@@ -862,25 +934,33 @@ if (import.meta.main) {
     if (!value) throw new Error('Missing ' + key);
     return value;
   }
-  const db = openDatabase(env('DATABASE_URL'), env('OWNER'));
+  const hosted = e.SELF_HOSTED === '1';
+  const direct = hosted
+    ? { hostId: e.SUNSHINE_ID ? Number(e.SUNSHINE_ID) : null, passwordHash: env('PASSWORD_HASH') }
+    : undefined;
+  if (direct && direct.hostId !== null) check(Number.isSafeInteger(direct.hostId) && direct.hostId >= 0);
+  const db = openDatabase(env('DATABASE_URL'), hosted ? 'owner@hollyplay.invalid' : env('OWNER'));
   const portal = createPortal({
     db,
-    client: env('CLIENT'),
+    direct,
+    client: hosted ? '' : env('CLIENT'),
     origin: env('ORIGIN'),
     gateway: env('GATEWAY'),
-    relay: env('RELAY'),
-    control: env('CONTROL'),
-    pairOrigin: e.PAIR_ORIGIN,
+    relay: hosted ? '' : env('RELAY'),
+    control: hosted ? '' : env('CONTROL'),
+    pairOrigin: hosted ? undefined : e.PAIR_ORIGIN,
     login: { name: env('PLAYER'), password: env('PASSWORD') },
-    sessionKey: env('SESSION_KEY'),
-    alerts: {
-      desktopKey: env('DESKTOP_KEY'),
-      publicKey: env('VAPID_PUBLIC'),
-      privateKey: env('VAPID_PRIVATE'),
-    },
+    sessionKey: hosted ? '' : env('SESSION_KEY'),
+    alerts: hosted
+      ? undefined
+      : {
+          desktopKey: env('DESKTOP_KEY'),
+          publicKey: env('VAPID_PUBLIC'),
+          privateKey: env('VAPID_PRIVATE'),
+        },
     library: JSON.parse(readFileSync(e.LIBRARY_FILE || '/app/library.json', 'utf8')) as Game[],
   });
-  await portal.listen({ port: 8093, host: '127.0.0.1' });
+  await portal.listen({ port: 8093, host: hosted ? '0.0.0.0' : '127.0.0.1' });
   process.once('SIGTERM', () => {
     void portal.close().then(() => db.close());
   });

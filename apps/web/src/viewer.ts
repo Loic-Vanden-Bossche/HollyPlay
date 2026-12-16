@@ -5,7 +5,7 @@ import { privateFetch } from './access';
 const { t } = window.HollyLocale;
 import { localizeGame } from './catalog-locale.js';
 import { gameWindow, quitGame, playable } from './game.js';
-import { request } from './session.js';
+import { direct, request } from './session.js';
 import { watchGamepad, moveFocus } from './controller.js';
 import { createDeck } from './deck.js';
 
@@ -706,7 +706,9 @@ async function checkWindow() {
       if (game) loader.paint(game);
       else return cover(t('Game not found in the library.'));
     }
-    const current = await gameWindow(game.id, AbortSignal.timeout(2200));
+    const current: Awaited<ReturnType<typeof gameWindow>> = direct
+      ? { id: game.id, instance: String(game.appId), area: [0, 0, 1, 1] }
+      : await gameWindow(game.id, AbortSignal.timeout(2200));
     if (exiting) return;
     if (!current.area || current.id !== game.id || current.protectedDesktop) waitingForVideo = 0;
     if (current.protectedDesktop)

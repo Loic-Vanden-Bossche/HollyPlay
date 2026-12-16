@@ -21,7 +21,7 @@ jobs:
           "$RUNNER_TEMP/gitleaks" dir --redact=100 .
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,8 @@ jobs:
       - run: docker build -f apps/web/Dockerfile -t hollyplay-web:ci .
       - run: docker build -f apps/worker/Dockerfile -t hollyplay-worker:ci .
       - run: docker build -t hollyplay-gateway:ci apps/gateway
+      - name: Smoke test an isolated single-owner server
+        run: python3 -B tests/compose-smoke.py
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false

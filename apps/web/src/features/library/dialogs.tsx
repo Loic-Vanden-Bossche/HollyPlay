@@ -5,7 +5,14 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { type Account, type Game, type Seat } from '../../types';
 import { canEndSession } from '../account/activity';
-import { sessionEnabled, gameSession, request, resolveGame, waitForSession } from '../../session';
+import {
+  direct,
+  sessionEnabled,
+  gameSession,
+  request,
+  resolveGame,
+  waitForSession,
+} from '../../session';
 import { playable, quitGame } from '../../game';
 import { art, Details } from './art';
 import { Search } from './Search';
@@ -208,9 +215,10 @@ export function dialogs(
           await closeSession(signal, slot.revision);
         }
       }
-      message.textContent = account.admin
-        ? t('Checking the PC…')
-        : t('Checking availability and waiting for the owner if active…');
+      message.textContent =
+        direct || account.admin
+          ? t('Checking the PC…')
+          : t('Checking availability and waiting for the owner if active…');
       let claim: { launch?: string };
       const retry = () => launch(game, undefined, accepted, desktop, reload);
       try {
@@ -406,9 +414,11 @@ export function dialogs(
     dialog(t('Quit game?'), 'alert');
 
     paragraph(
-      t('{title} will close. You may lose unsaved progress. The Windows session will stay open.', {
-        title: game.title,
-      }),
+      direct
+        ? 'This Sunshine app will close. You may lose unsaved progress.'
+        : t('{title} will close. You may lose unsaved progress. The Windows session will stay open.', {
+            title: game.title,
+          }),
     );
     option('back', t('Cancel'), dismiss);
     option('exit', t('Quit game'), () =>

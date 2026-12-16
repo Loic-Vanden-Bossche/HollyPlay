@@ -1,7 +1,7 @@
 import { Alerts, Install } from './Notifications';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../../Icon';
-import { request, sessionEnabled } from '../../session';
+import { direct, request, sessionEnabled } from '../../session';
 import type { Account, Game, Person, Seat } from '../../types';
 import { command, type dialogs } from '../library/dialogs';
 import { Avatar } from './Avatar';
@@ -352,11 +352,11 @@ export function AccountPage({
                 <div className="profile-badges">
                   <span>
                     <Icon name={account.admin ? 'shield' : 'pad'} />
-                    {account.admin ? t('Administrator') : t('Player')}
+                    {direct ? 'Owner' : account.admin ? t('Administrator') : t('Player')}
                   </span>
                   <span>
                     <Icon name="check" />
-                    Google
+                    {direct ? 'Local account' : 'Google'}
                   </span>
                 </div>
                 {account.created && (
@@ -415,10 +415,18 @@ export function AccountPage({
                 {t('Sign out')}
               </Action>
               <p className="profile-caption">
-                {account.name === account.email
-                  ? t('Sign out and back in with Google to load your name and photo.')
-                  : t('Your Google name and photo refresh when you sign in.')}
+                {direct
+                  ? 'Change your password on the server with python3 hollyplay.py password.'
+                  : account.name === account.email
+                    ? t('Sign out and back in with Google to load your name and photo.')
+                    : t('Your Google name and photo refresh when you sign in.')}
               </p>
+              {direct && (
+                <p className="profile-caption">
+                  <a href="/notice.txt">Source and credits</a> ·{' '}
+                  <a href="/license.txt">GPL-3.0-or-later</a>
+                </p>
+              )}
             </section>
           </>
         )}

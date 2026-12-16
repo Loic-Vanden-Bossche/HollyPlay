@@ -325,6 +325,7 @@ export function streams(
         const observe = req.url === '/api/host/stream/web_socket?observe=1';
         const controller = ['/api/dualsense/usb', '/api/dualsense/bluetooth'].includes(req.url ?? '');
         if (
+          (!relay && (controller || observe)) ||
           req.headers.origin !== origin ||
           user?.status !== 'active' ||
           (!controller && !observe && req.url !== '/api/host/stream/web_socket') ||

@@ -55,6 +55,7 @@ client_secret*.json
 *.tfvars.json.*
 crash*.log
 /.local/
+/.hollyplay/
 .turbo/
 **/bin/
 **/obj/

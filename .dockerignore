@@ -24,6 +24,7 @@
 packages/database/src/generated/**
 **/node_modules/**
 **/.env*
+.hollyplay/**
 **/*.test.mjs
 **/*.tfstate*
 **/*.tfvars*

@@ -5,6 +5,7 @@ import { moveFocus } from './controller';
 import { padHint } from './game';
 import type { Launch as Game } from './types';
 import { DualSense, Options, Tile, Volume, type Role, type Viewer } from './features/settings/Options';
+import { direct } from './session';
 import { privateFetch } from './access';
 const { t } = window.HollyLocale;
 export function createDeck(viewer: Viewer | null, getActive: () => Game | null) {
@@ -82,9 +83,11 @@ export function createDeck(viewer: Viewer | null, getActive: () => Game | null) 
         <>
           <p>
             {confirming === 'quit'
-              ? t('Quit {title}? You may lose unsaved progress. The Windows session will stay open.', {
-                  title: getActive()?.title ?? '',
-                })
+              ? direct
+                ? 'Quit this Sunshine app? You may lose unsaved progress.'
+                : t('Quit {title}? You may lose unsaved progress. The Windows session will stay open.', {
+                    title: getActive()?.title ?? '',
+                  })
               : t(
                   'End the Windows gaming session? All games will close and you may lose unsaved progress.',
                 )}
@@ -136,12 +139,14 @@ export function createDeck(viewer: Viewer | null, getActive: () => Game | null) 
         />
         <Tile label={t('Library')} icon="library" action={viewer.home} />
         <Tile label={t('Quit game')} icon="exit" style="hp-danger" action={() => confirm('quit')} />
-        <Tile
-          label={t('End Windows session')}
-          icon="power"
-          style="hp-wide hp-end"
-          action={() => confirm('stop')}
-        />
+        {!direct && (
+          <Tile
+            label={t('End Windows session')}
+            icon="power"
+            style="hp-wide hp-end"
+            action={() => confirm('stop')}
+          />
+        )}
       </>
     );
   }
@@ -226,7 +231,9 @@ export function createDeck(viewer: Viewer | null, getActive: () => Game | null) 
     announce(
       [
         live
-          ? t('Your game stays open for ten minutes after the last player disconnects.')
+          ? direct
+            ? 'Choose Library to disconnect. Quit the Sunshine app before starting another game.'
+            : t('Your game stays open for ten minutes after the last player disconnects.')
           : t(
               'In a game, open this panel with PS, Xbox, View + Menu, F2, or the button at the bottom of the screen.',
             ),

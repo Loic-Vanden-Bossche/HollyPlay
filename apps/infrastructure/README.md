@@ -1,28 +1,28 @@
-# Infrastructure HollyGaming
+# HollyPlay infrastructure
 
-Les commandes de construction, de migration et de vérification figurent dans le [guide de livraison](../../docs/monorepo.md). Le [guide du PC de jeu](../../docs/hollyplay.md) décrit les relais Windows, le catalogue local et les paramètres de l’installation.
+For a new server, follow the [English quick start](../../README.md#quick-start) and [server guide](../../docs/self-hosting.md). The Docker Compose installer uses the SQL grants in this directory. It does not apply Terraform or copy any site settings.
 
-La [rotation des certificats TLS](../../docs/rotation-tls.md) couvre les relais privés Windows et Kubernetes ainsi que la surveillance des certificats publics.
+## Existing Kubernetes deployment
 
-Le [guide de reconstruction](../../docs/reconstruction.md) précise l’ordre des opérations et les entrées externes. Le profil de site, les flux réseau, la liste des jeux et les références d’images sont versionnés dans `site.json`, `network.json`, `games.json` et `release.json`.
+This directory preserves a specific Windows and Kubernetes installation. Review the site profile, network routes, app list and image references in `site.json`, `network.json`, `games.json` and `release.json` before operating that installation. These files are not templates for new users.
 
-## Ressources déployées
-
-| Emplacement | Responsabilité |
+| Location | Responsibility |
 | --- | --- |
-| Racine | Namespace `hollygaming`, variables, modules et sorties. |
-| `app/` | Passerelle Moonlight, frontal Nginx et API Fastify, catalogue, réveil, volumes et politiques réseau. |
-| `domain/` | Ingress NGINX du portail et de l’administration et certificats via cert-manager. |
-| `portal-database/` | Racine Terraform indépendante pour le PostgreSQL privé du portail, son volume et ses identifiants. |
-| `access-secrets/`, `catalog-secrets/` | Provisionnement indépendant des secrets d’accès et des fournisseurs. |
-| `registry/` | Configuration du registre local du nœud et de son service systemd utilisateur. |
-| `scripts/`, `tests/` | Configuration, diagnostic et tests du PC de jeu. |
+| Root | Namespace, variables, modules and outputs |
+| `app/` | Moonlight gateway, Nginx, Fastify API, catalog, wake service, volumes and network policies |
+| `domain/` | Portal and administrator ingress, including cert-manager certificates |
+| `portal-database/` | Private PostgreSQL database, storage, credentials and grants |
+| `access-secrets/`, `catalog-secrets/`, `notification-secrets/` | Separate provisioning of authentication, catalog and notification secrets |
+| `registry/` | Node-local registry and user systemd service |
+| `scripts/`, `tests/` | Windows host configuration, diagnostics and validation |
 
-Les états locaux et les valeurs d’installation sont ignorés par Git. Conserver une sauvegarde protégée de chaque état et des paramètres locaux. Les déploiements utilisent les digests de `images.auto.tfvars.json` générés par `scripts/Publish-HollyPlayImages.ps1` à la racine du dépôt. La base du portail et le catalogue ont des volumes distincts. Les deux anciens volumes SQLite restent protégés et déconnectés.
+Keep local Terraform state and credentials outside Git and back them up securely. The root image publication script generates the deployment digests in `images.auto.tfvars.json`. The catalog and portal database use separate volumes. Both former SQLite volumes remain protected and disconnected.
 
-## Vérification de l’infrastructure avant mise en service
+## Pre-deployment checks for the existing site
 
-1. Valider le format, la configuration et les tests Terraform hors production, puis générer un plan avec le contexte cible explicite. Inspecter le plan pour détecter les remplacements de volumes et les routes ou Services publics inattendus.
-2. Sur un namespace de test, vérifier que les migrations échouées bloquent le rollout, qu’un redémarrage conserve les données et qu’une sauvegarde se restaure dans une base vierge.
-3. Vérifier le DNS, le certificat, la connexion Google, les probes et les règles réseau avec un compte joueur et un compte administrateur. Vérifier séparément la signalisation, les flux natifs et les flux WebRTC depuis un réseau extérieur.
-4. Journaliser les identifiants de corrélation des sessions. Pour diagnostiquer une indisponibilité, vérifier dans l’ordre le portail, l’API et PostgreSQL, le dernier heartbeat de l’agent, l’instance de streaming puis la paire ICE ou le chemin GameStream. [Séquence de validation](../../docs/feasibility.md#protocole)
+1. Validate Terraform formatting and configuration offline. Test the plan against an explicit cluster context. Review any volume replacement or newly exposed service.
+2. In a test namespace, confirm that a failed migration blocks rollout. Restart and verify persistence, then restore a backup into an empty database.
+3. Check DNS, TLS, Google sign-in, health probes and network policies with separate player and administrator accounts. Check signaling and media paths independently.
+4. Use session correlation IDs to trace faults through the portal, API, database, Windows agent and streaming service.
+
+The original French operational records cover [delivery](../../docs/monorepo.md), [host configuration](../../docs/hollyplay.md), [certificate rotation](../../docs/rotation-tls.md), [reconstruction](../../docs/reconstruction.md) and [validation](../../docs/feasibility.md).

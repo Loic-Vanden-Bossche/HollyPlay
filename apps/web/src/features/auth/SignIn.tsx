@@ -28,6 +28,67 @@ interface Props {
   command: (path: string, data?: Record<string, string>) => Promise<unknown>;
 }
 
+export function LocalSignIn() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function login(form: HTMLFormElement) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const config = await fetch('/api/auth/config', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!config.ok) throw new Error();
+      const reply = await fetch('/api/auth/local', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: new FormData(form).get('password') }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (reply.ok) return location.reload();
+      if (reply.status === 429) setError('Too many attempts. Try again in a minute.');
+      else if (reply.status === 401) setError('Sign-in failed. Check your password and allow cookies.');
+      else throw new Error();
+    } catch {
+      setError('Cannot sign in. Check the server address and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form
+      id="login"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void login(event.currentTarget);
+      }}
+    >
+      <div className="hp-access-mark">
+        <Icon name="pad" />
+      </div>
+      <h1>HollyPlay</h1>
+      <input type="hidden" name="username" value="Owner" autoComplete="username" />
+      <label htmlFor="owner-password">Owner password</label>
+      <input
+        id="owner-password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+        aria-describedby="login-error"
+      />
+      <button type="submit" disabled={busy}>
+        {busy ? 'Signing in…' : 'Sign in'}
+      </button>
+      <p role="status" id="login-error">
+        {error}
+      </p>
+    </form>
+  );
+}
+
 export function SignIn({ account, language, t, command }: Props) {
   const button = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);

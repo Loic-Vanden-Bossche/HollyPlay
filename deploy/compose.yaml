@@ -1,0 +1,123 @@
+x-postgres: &postgres postgres:18.7-alpine
+
+services:
+  db:
+    image: *postgres
+    environment:
+      POSTGRES_DB: hollyplay
+      POSTGRES_PASSWORD: ${HP_DB:?Run the installer}
+    volumes:
+      - database:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'hollyplay']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    profiles: [tools]
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:${HP_DB}@db:5432/hollyplay
+
+  grants:
+    profiles: [tools]
+    image: *postgres
+    environment:
+      PGPASSWORD: ${HP_DB}
+      PORTAL_PASSWORD: ${HP_PORTAL:?Run the installer}
+    volumes:
+      - ./role.sql:/role.sql:ro
+      - ../apps/infrastructure/portal-database/permissions.sql:/permissions.sql:ro
+    command:
+      [
+        'psql',
+        '-X',
+        '-v',
+        'ON_ERROR_STOP=1',
+        '-h',
+        'db',
+        '-U',
+        'postgres',
+        '-d',
+        'hollyplay',
+        '-1',
+        '-f',
+        '/role.sql',
+        '-f',
+        '/permissions.sql',
+      ]
+
+  gateway:
+    build: ../apps/gateway
+    restart: unless-stopped
+    volumes:
+      - pairing:/moonlight-web/server
+      - ../.hollyplay/config.json:/moonlight-web/server/config.json:ro
+
+  setup:
+    profiles: [tools]
+    image: node:24-bookworm-slim
+    user: node
+    volumes:
+      - ./setup.mjs:/setup.mjs:ro
+    environment:
+      ADMIN_PASSWORD: ${HP_ADMIN:?Run the installer}
+      PLAYER_PASSWORD: ${HP_PLAYER:?Run the installer}
+    entrypoint: ['node', '/setup.mjs']
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      SELF_HOSTED: '1'
+      ORIGIN: https://${HP_ADDRESS:?Run the installer}
+      DATABASE_URL: postgresql://portal:${HP_PORTAL}@db:5432/hollyplay
+      GATEWAY: http://gateway:8080
+      PLAYER: player
+      PASSWORD: ${HP_PLAYER}
+      SUNSHINE_ID: '${HP_ID:-}'
+      PASSWORD_HASH: ${HP_HASH:?Run the installer}
+    volumes:
+      - ../.hollyplay/library.json:/app/library.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:8093/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: selfhost
+    environment:
+      HOST_IP: ${HP_HOST:?Run the installer}
+      SITE: ${HP_ADDRESS}
+    ports:
+      - '${HP_BIND:?Run the installer}:${HP_PORT:?Run the installer}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - ../LICENSE:/srv/portal/license.txt:ro
+      - ../NOTICE.txt:/srv/portal/notice.txt:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  database:
+  pairing:
+  tls:

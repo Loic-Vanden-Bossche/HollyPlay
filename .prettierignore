@@ -20,3 +20,4 @@ output
 apps/infrastructure
 services
 yarn.lock
+.hollyplay

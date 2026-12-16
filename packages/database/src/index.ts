@@ -41,10 +41,17 @@ export class PostgresStore {
     this.owner = owner.trim().toLowerCase();
     requireAccess(this.owner);
   }
-  async signIn({ sub, email, hd, name = null, picture = null }: Identity) {
+  signInLocal() {
+    requireAccess(this.owner === 'owner@hollyplay.invalid');
+    return this.issue({ sub: 'local:owner', email: this.owner, name: 'Owner' }, true);
+  }
+  async signIn(identity: Identity) {
+    return this.issue(identity, false);
+  }
+  private async issue({ sub, email, hd, name = null, picture = null }: Identity, local: boolean) {
     const address = email.toLowerCase(),
       admin = address === this.owner;
-    requireAccess(!admin || address.endsWith('@gmail.com') || hd);
+    requireAccess(local || !admin || address.endsWith('@gmail.com') || hd);
     return this.db.$transaction(async (tx) => {
       const user = await tx.user.upsert({
         where: { sub },

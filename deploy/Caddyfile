@@ -1,0 +1,35 @@
+{
+	auto_https disable_redirects
+	default_sni {$HOST_IP}
+	admin off
+}
+
+https://{$HOST_IP}:443 {
+	tls internal
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://{$SITE}; img-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:"
+	}
+	handle /api/* {
+		reverse_proxy api:8093
+	}
+	@assets {
+		method GET HEAD
+		path_regexp bundles "^/(config[.]js|[0-9]{1,5}[.]js|[a-f0-9]{20}[.](wasm|svg))$"
+	}
+	handle @assets {
+		reverse_proxy gateway:8080 {
+			header_up -Cookie
+			header_up -Authorization
+			header_down -Set-Cookie
+		}
+	}
+	handle {
+		root * /srv/portal
+		rewrite / /hollygaming.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

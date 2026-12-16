@@ -1,6 +1,6 @@
 import type { Game } from './types';
 const { t } = window.HollyLocale;
-import { request } from './session.js';
+import { direct, request } from './session.js';
 
 export const playable = (game?: Game | null) => game?.installed === true && game.playable === true;
 
@@ -18,6 +18,15 @@ export async function gameWindow(id?: string | null, signal?: AbortSignal) {
 
 export async function quitGame(game: import('./types').Launch, signal?: AbortSignal) {
   if (!game?.id || !game.instance) throw new Error(t('Game session not found.'));
+  if (direct) {
+    await request('host/cancel', {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ host_id: game.hostId, app_id: game.appId }),
+    });
+    return;
+  }
   const query = new URLSearchParams({ id: game.id, instance: game.instance });
   const result = await request('game-window/quit?' + query.toString(), { method: 'POST', signal });
   if (!((await result.json()) as { closed: boolean }).closed)

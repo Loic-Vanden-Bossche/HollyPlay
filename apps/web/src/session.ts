@@ -1,5 +1,6 @@
 import { privateFetch, failure } from './access';
 const { t } = window.HollyLocale;
+export const direct = document.body.dataset.direct === 'true';
 export const sessionEnabled = document.body.dataset.session === 'true';
 const wakeOnLanEnabled = document.body.dataset.wake === 'true';
 const delay = async (ms: number, signal: AbortSignal) => {
@@ -125,7 +126,7 @@ export async function resolveGame(
       const snapshot = (await (await request('hosts', { signal })).text()).split('\n')[0];
       const host = (
         JSON.parse(snapshot ?? '') as { hosts: { name: string; paired: string; host_id: number }[] }
-      ).hosts.find((h) => h.name === 'HollyGaming POC' && h.paired === 'Paired');
+      ).hosts.find((h) => h.paired === 'Paired');
       if (host) {
         const query = new URLSearchParams({ host_id: String(host.host_id) });
         const { apps } = (await (await request('apps?' + query.toString(), { signal })).json()) as {

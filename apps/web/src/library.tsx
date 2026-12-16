@@ -6,10 +6,10 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Account, Game } from './types';
 import { createDeck } from './deck.js';
-import { request } from './session';
+import { direct, request } from './session';
 import { playable, padHint } from './game';
 import { localizeGame } from './catalog-locale';
-import { SignIn } from './features/auth/SignIn';
+import { SignIn, LocalSignIn } from './features/auth/SignIn';
 import { Shelf, Spotlight, type Behavior } from './features/library/Shelf';
 import { art, checkLogoContrast, metadata, unavailable } from './features/library/art';
 import { dialogs, command } from './features/library/dialogs';
@@ -21,7 +21,9 @@ type Tab = keyof typeof tabs;
 const tabIcons = { all: 'grid', recent: 'clock', favorites: 'heart' } as const;
 const headings = { all: t('All games'), recent: t('Recently played'), favorites: t('My favorites') };
 const empty = {
-  all: t('The library is empty.'),
+  all: direct
+    ? 'No apps yet. Run python3 hollyplay.py pair on the server, then refresh.'
+    : t('The library is empty.'),
   recent: t('Games you launch here will appear in this section.'),
   favorites: t('Select the heart on a game to add it here.'),
 };
@@ -61,9 +63,14 @@ function Hints({ pad, selected }: { pad?: string; selected?: Game }) {
 }
 function Backdrop({ game }: { game?: Game }) {
   const src =
-    game && (game.hero || game.cover) ? art(game, game.hero ? 'hero' : 'cover') : '/welcome.jpg';
+    game && (game.hero || game.cover)
+      ? art(game, game.hero ? 'hero' : 'cover')
+      : direct
+        ? ''
+        : '/welcome.jpg';
   const [shown, show] = useState<string>();
   useEffect(() => {
+    if (!src) return;
     const img = new Image();
     img.onload = () => show(src);
     img.src = src;
@@ -447,9 +454,13 @@ function Portal({ account, catalog }: { account: Account | null; catalog: Game[]
         </footer>
       </main>
       <section id="welcome" hidden={signed}>
-        <form id="login" onSubmit={(e) => e.preventDefault()}>
-          {!signed && <SignIn account={account} language={language} t={t} command={command} />}
-        </form>
+        {direct ? (
+          !signed && <LocalSignIn />
+        ) : (
+          <form id="login" onSubmit={(e) => e.preventDefault()}>
+            {!signed && <SignIn account={account} language={language} t={t} command={command} />}
+          </form>
+        )}
       </section>
       <dialog id="panel" ref={panel} aria-labelledby="panel-title">
         <div className="hp-brand">HollyPlay</div>
@@ -472,6 +483,11 @@ async function boot() {
   if (!r.ok && r.status !== 401)
     throw Object.assign(new Error('Account unavailable'), { status: r.status });
   const account = r.ok ? ((await r.json()) as Account) : null;
+  // The direct host has no separate Windows session or user administration.
+  if (direct && account) {
+    account.admin = false;
+    account.email = '';
+  }
   const catalog =
     account?.status === 'active'
       ? ((await (await request('library.json')).json()) as Game[]).map(localizeGame)

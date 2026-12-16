@@ -1106,6 +1106,24 @@ dialog.busy::after {
   box-shadow: 0 16px 70px #08041552;
   backdrop-filter: blur(20px);
 }
+body[data-direct] #backdrop {
+  background:
+    radial-gradient(ellipse at 70% 22%, #343567, transparent 70%),
+    linear-gradient(135deg, #102534, #171129);
+}
+body[data-direct] .game {
+  background: linear-gradient(155deg, hsl(calc(220 + var(--index) * 31) 42% 42%), #141324);
+}
+#owner-password {
+  box-sizing: border-box;
+  width: min(100%, 20rem);
+  font: inherit;
+  color: inherit;
+  background: #141525;
+  border: 1px solid #9396aa;
+  border-radius: 0.8rem;
+  padding: 0.8rem 1rem;
+}
 #login h1 {
   font-size: clamp(1.75rem, 5vw, 2.5rem);
   text-wrap: balance;
