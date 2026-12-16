@@ -1,8 +1,8 @@
 {
   "images": {
-    "api": "127.0.0.1:5297/hollyplay/api@sha256:4310b034823624bca6b1e3251e3f8cbd508125c5e8483af58ce53926d85eda21",
+    "api": "127.0.0.1:5297/hollyplay/api@sha256:950d4f6e4c301d6d0f02732b7e6768069d98beeb3c9e50bf515f1fe3cbd33dde",
     "worker": "127.0.0.1:5297/hollyplay/worker@sha256:ffc5a3a3389390579b170a9cd03d266b1e045f2b8b4bbc5c13e694111beb8d43",
-    "web": "127.0.0.1:5297/hollyplay/web@sha256:70f3a956f1b3f6b6c0fd802f5bf763ca5676ee44e47bcef989757175c647e27c",
+    "web": "127.0.0.1:5297/hollyplay/web@sha256:85b7d157aa1bd0d2aa69fcd8ac89157250babe237c31e7dad0005f100d2f28cd",
     "gateway": "127.0.0.1:5297/hollyplay/gateway@sha256:dd8cf4f40a30eb3a6f3a24d24d1eee4eae7d0066dcb52205aa4eb35a2cd12cc8"
   }
 }
