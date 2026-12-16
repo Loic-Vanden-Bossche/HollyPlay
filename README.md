@@ -70,8 +70,8 @@ You need a **Linux x86-64 server** with Git, Python 3.10+ and [Docker with the C
 ### 1. Run the installer on the server
 
 ```sh
-git clone https://github.com/Loic-Vanden-Bossche/HollyGaming.git
-cd HollyGaming
+git clone https://github.com/Loic-Vanden-Bossche/HollyPlay.git
+cd HollyPlay
 python3 hollyplay.py install
 ```
 

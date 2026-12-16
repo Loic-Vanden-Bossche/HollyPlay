@@ -9,7 +9,7 @@ HollyPlay comes without any warranty, including the implied warranties of
 merchantability or fitness for a particular purpose. See LICENSE for details.
 
 Source and build instructions
-https://github.com/Loic-Vanden-Bossche/HollyGaming
+https://github.com/Loic-Vanden-Bossche/HollyPlay
 
 HollyPlay adapts Moonlight Web Stream 3.0.2 for browser controls, input,
 audio, settings and streaming, and patches the Moonlight Rust audio clock.
